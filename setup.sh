@@ -144,11 +144,15 @@ sync_environment() {
   local python_bin
   python_bin="$(pyenv which python)"
 
-  step "Creating or refreshing the project virtual environment with uv"
-  uv venv --python "${python_bin}" "${PROJECT_ROOT}/.venv"
+  if [[ -d "${PROJECT_ROOT}/.venv" ]]; then
+    step "Reusing existing project virtual environment at ${PROJECT_ROOT}/.venv"
+  else
+    step "Creating the project virtual environment with uv"
+    uv venv --python "${python_bin}" "${PROJECT_ROOT}/.venv"
+  fi
 
   step "Installing project dependencies into .venv"
-  uv sync --project "${PROJECT_ROOT}" --python "${PROJECT_ROOT}/.venv/bin/python" --group dev --no-install-project
+  uv sync --project "${PROJECT_ROOT}" --python "${PROJECT_ROOT}/.venv/bin/python" --group dev --group notebooks
 }
 
 verify_environment() {
@@ -164,10 +168,12 @@ verify_environment() {
   step "Verifying package imports and CUDA visibility"
   "${python_bin}" - <<'PY'
 import sys
+import attention_lab
 import einops
 import torch
 
 print(f"Python: {sys.version.split()[0]}")
+print(f"attention_lab: {attention_lab.__file__}")
 print(f"torch: {torch.__version__}")
 print(f"einops: {einops.__version__}")
 print(f"torch.cuda.is_available(): {torch.cuda.is_available()}")

@@ -8,6 +8,7 @@ This repo is intentionally split into:
 - `tests/` for correctness checks
 - `experiments/` for orchestration later
 - `infra/` for scaling later
+- `notebooks/` for guided drills with timers, hints, and tracked solution reveals
 
 ## Before You Start
 
@@ -23,7 +24,8 @@ Read this once before running anything.
 4. install `uv` with `curl` if it is missing
 5. create `.venv` with `uv venv`
 6. install the project dependencies into `.venv`
-7. run a short verification pass so you can see whether Python, PyTorch, and CUDA are working
+7. install the notebook stack (`jupyterlab`, `ipykernel`, `ipywidgets`)
+8. run a short verification pass so you can see whether Python, PyTorch, and CUDA are working
 
 ### What `setup.sh` does not do
 
@@ -189,3 +191,35 @@ uv run --no-sync pytest
 ```
 
 The repo starts small on purpose. The learning loop matters more than the scaffolding.
+
+## Notebook Coach Workflow
+
+The repo now includes a notebook coach that tracks:
+
+- whether you viewed an exercise cell
+- whether you used the timer
+- how long timed solves took
+- when you revealed hints
+- when you revealed full solutions
+
+That memory is persisted under `.attention_lab/progress.json`, and a cumulative HTML summary is regenerated at `report.html`.
+
+To open the first guided notebook:
+
+```bash
+source .venv/bin/activate
+uv run --no-sync jupyter lab notebooks/day1_vanilla_attention.ipynb
+```
+
+Inside the notebook:
+
+1. run the setup cell to create a `NotebookCoach` session
+2. use each exercise widget to start the timer, reveal hints, or reveal the solution
+3. run the final cell to close the session and refresh `report.html`
+
+You can also regenerate the HTML report manually:
+
+```bash
+source .venv/bin/activate
+attention-lab-report
+```

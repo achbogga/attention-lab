@@ -1,3 +1,9 @@
+[build-system]
+requires = [
+    "hatchling>=1.27.0,<2",
+]
+build-backend = "hatchling.build"
+
 [project]
 name = "attention-lab"
 version = "0.1.0"
@@ -11,13 +17,21 @@ dependencies = [
     "torchvision>=0.23.0",
 ]
 
+[project.scripts]
+attention-lab-report = "attention_lab.notebook_lab.reporting:main"
+
 [dependency-groups]
 dev = [
     "pytest>=8.4.2,<9",
 ]
+notebooks = [
+    "ipykernel>=6.29.5,<7",
+    "ipywidgets>=8.1.7,<9",
+    "jupyterlab>=4.4.7,<5",
+]
 
 [tool.uv]
-default-groups = ["dev"]
+default-groups = ["dev", "notebooks"]
 
 [tool.uv.sources]
 torch = { index = "pytorch-cu128" }
@@ -29,3 +43,14 @@ name = "pytorch-cu128"
 url = "https://download.pytorch.org/whl/cu128"
 explicit = true
 
+[tool.hatch.build.targets.wheel]
+packages = ["src/attention_lab"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/attention_lab",
+    "README.md",
+    "program.md",
+    "soul.md",
+    "AGENTS.md",
+]
